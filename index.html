@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arimbi Birthday - Website Ucapan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- RESET & GAYA DASAR --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* --- KANVAS LATAR BELAKANG KONFETI & BINTANG --- */
+        #ambient-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- HALAMAN INTRO (TOMBOL PEMBUKA) --- */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #030712;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: opacity 1.5s ease, visibility 1.5s;
+        }
+        #intro-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .intro-heart {
+            color: #8ab4f8;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        .intro-subtitle {
+            font-size: 0.75rem;
+            letter-spacing: 5px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            opacity: 0;
+            animation: fadeInUp 1.5s forwards 0.5s;
+        }
+        .intro-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #ffffff;
+            opacity: 0;
+            animation: fadeInUp 1.5s forwards 1s;
+        }
+        .intro-btn {
+            margin-top: 40px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            padding: 12px 30px;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            opacity: 0;
+            animation: fadeInUp 1.5s forwards 2s;
+        }
+        .intro-btn:hover {
+            border-color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- MENU NAVIGASI --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(3,7,18,0.8), rgba(3,7,18,0));
+            backdrop-filter: blur(5px);
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-style: italic;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo span { color: #8ab4f8; }
+        nav a {
+            color: #9ca3af;
+            text-decoration: none;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            margin-left: 25px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+        nav a:hover, nav a.active { color: #ffffff; }
+
+        /* --- SKELETON SEKSI KONTEN --- */
+        section {
+            min-height: 100vh;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 120px 20px;
+            text-align: center;
+        }
+
+        /* 1. HALAMAN UTAMA (HOME) */
+        .home-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 400;
+            color: #ffffff;
+            margin: 20px 0;
+            letter-spacing: 2px;
+        }
+        .home-subtitle {
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            color: #9ca3af;
+            text-transform: uppercase;
+        }
+        .home-date {
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: #8ab4f8;
+            margin-bottom: 10px;
+        }
+        .home-desc {
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+        .scroll-down {
+            position: absolute;
+            bottom: 40px;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: #4b5563;
+            text-transform: uppercase;
+            animation: bounce 2s infinite;
+        }
+
+        /* JUDUL UMUM SETIAP SEKSI */
+        .section-tag {
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            color: #8ab4f8;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+        .section-subtitle {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            margin-bottom: 50px;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+        
+        /* 2. KONTEN GALERI FOTO (CAROUSEL SLIDER) */
+        .gallery-container {
+            width: 100%;
+            max-width: 1100px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slider-wrapper {
+            width: 100%;
+            overflow-x: hidden;
+            padding: 20px 0;
+        }
+        .slider-track {
+            display: flex;
+            gap: 30px;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .slide-card {
+            min-width: 300px;
+            width: 300px;
+            height: 420px;
+            background: #0b1329;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease;
+        }
+        .slide-card:hover { transform: translateY(-5px); }
+        .slide-img {
+            width: 100%;
+            height: 320px;
+            background-color: #1f2937;
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(100%);
+            transition: filter 0.5s ease;
+        }
+        .slide-card:hover .slide-img { filter: grayscale(0%); }
+        .slide-info {
+            padding: 20px;
+            background: #090f1f;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .slide-num {
+            font-size: 0.7rem;
+            color: #4b5563;
+            margin-bottom: 5px;
+        }
+        .slide-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+        .slide-quote {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            font-style: italic;
+            line-height: 1.4;
+        }
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .slider-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: white;
+        }
+        .btn-prev { left: -60px; }
+        .btn-next { right: -60px; }
+
+        /* 3. HALAMAN REASONS (KOTAK DAFTAR ALASAN) */
+        .grid-reasons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 20px;
+        }
+        .reason-card {
+            background: rgba(11, 19, 41, 0.4);
+            border: 1px solid rgba(138, 180, 248, 0.1);
+            padding: 40px 30px;
+            border-radius: 4px;
+            text-align: left;
+            transition: all 0.4s ease;
+        }
+        .reason-card:hover {
+            background: rgba(11, 19, 41, 0.8);
+            border-color: rgba(138, 180, 248, 0.4);
+            transform: translateY(-5px);
+        }
+        .reason-idx {
+            font-size: 0.75rem;
+            color: #8ab4f8;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .reason-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+        .reason-text {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            line-height: 1.6;
+        }
+
+        /* 4. HALAMAN SURAT (MESSAGE) */
+        .letter-box {
+            max-width: 650px;
+            text-align: justify;
+            background: rgba(255,255,255,0.01);
+            padding: 40px;
+            border-radius: 4px;
+            border-left: 1px solid rgba(138, 180, 248, 0.2);
+        }
+        .letter-p {
+            font-size: 0.95rem;
+            line-height: 1.9;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+        .letter-signature {
+            text-align: right;
+            margin-top: 40px;
+        }
+        .sig-sub {
+            font-size: 0.75rem;
+            color: #6b7280;
+            letter-spacing: 1px;
+        }
+        .sig-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.3rem;
+            color: #8ab4f8;
+            margin-top: 5px;
+        }
+
+        /* 5. HALAMAN AKHIR (FINAL SCREEN) */
+        .final-quote {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            max-width: 600px;
+            line-height: 1.5;
+            margin: 30px 0;
+            color: #ffffff;
+            font-weight: 300;
+        }
+        .celebrate-btn {
+            background: #8ab4f8;
+            color: #030712;
+            border: none;
+            padding: 14px 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 5px 20px rgba(138, 180, 248, 0.3);
+            transition: all 0.3s;
+        }
+        .celebrate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(138, 180, 248, 0.5);
+        }
+        .made-with-love {
+            margin-top: 80px;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: #4b5563;
+            text-transform: uppercase;
+        }
+        .made-desc {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        /* --- LOGIK KEYFRAMES ANIMASI --- */
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        /* --- RESPONSIF KOSMETIK (MOBILE) --- */
+        @media (max-width: 900px) {
+            .grid-reasons { grid-template-columns: repeat(2, 1fr); }
+            .btn-prev { left: 10px; }
+            .btn-next { right: 10px; }
+        }
+        @media (max-width: 600px) {
+            header { padding: 20px; }
+            nav { display: none; }
+            .home-title { font-size: 3rem; }
+            .grid-reasons { grid-template-columns: 1fr; }
+            .section-title { font-size: 2rem; }
+            .final-quote { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+     <audio id="bgMusic" loop>
+        <source src="081123.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="ambient-canvas"></canvas>
+    <canvas id="ambient-canvas"></canvas>
+
+    <div id="intro-screen">
+        <div class="intro-heart">♥</div>
+        <div class="intro-subtitle">A Luxury Birthday Experience</div>
+        <div class="intro-title">HAPPY B'DAY</div>
+        <button class="intro-btn" onclick="startExperience()">Open Invitation</button>
+    </div>
+
+    <header>
+        <div class="logo">♥ <span>Arimbi Birthday</span></div>
+        <nav>
+            <a href="#home" class="nav-link active">HOME</a>
+            <a href="#gallery" class="nav-link">GALLERY</a>
+            <a href="#reasons" class="nav-link">REASONS</a>
+            <a href="#message" class="nav-link">MESSAGE</a>
+            <a href="#final" class="nav-link">FINAL</a>
+        </nav>
+    </header>
+
+    <section id="home">
+        <div class="home-date">JUN 17, 2026</div>
+        <div class="home-subtitle">A Birthday Celebration</div>
+        <h1 class="home-title">Happy Birthday<br><span style="color:#8ab4f8; font-size:0.85em; font-family:'Playfair Display'; font-style:italic;">My Love</span></h1>
+        <p class="home-desc">"Today the universe celebrates you."</p>
+        <div class="scroll-down">Scroll Down</div>
+    </section>
+
+    <section id="gallery">
+        <div class="section-tag">Just Her</div>
+        <h2 class="section-title">A Gallery of Her Beauty</h2>
+        <p class="section-subtitle">Every picture proves how effortlessly she shines.</p>
+        
+        <div class="gallery-container">
+            <button class="slider-btn btn-prev" onclick="moveSlider(-1)">‹</button>
+            <div class="slider-wrapper">
+                <div class="slider-track" id="sliderTrack">
+                    <div class="slide-card">
+                        <div class="slide-img" style="background-image: url('1.jpg')"></div>
+                        <div class="slide-info">
+                            <div class="slide-num">01 / 04</div>
+                            <div class="slide-title">Pure Elegance</div>
+                            <div class="slide-quote">"There’s a quiet grace in you that speaks louder than words."</div>
+                        </div>
+                    </div>
+                    <div class="slide-card">
+                        <div class="slide-img" style="background-image: url('2.jpg')"></div>
+                        <div class="slide-info">
+                            <div class="slide-num">02 / 04</div>
+                            <div class="slide-title">Captured Perfection</div>
+                            <div class="slide-quote">"No filter could ever match what you naturally are."</div>
+                        </div>
+                    </div>
+                    <div class="slide-card">
+                        <div class="slide-img" style="background-image: url('3.jpg')"></div>
+                        <div class="slide-info">
+                            <div class="slide-num">03 / 04</div>
+                            <div class="slide-title">Effortlessly Beautiful</div>
+                            <div class="slide-quote">"Even the simplest moment turns perfect with you in it."</div>
+                        </div>
+                    </div>
+                    <div class="slide-card">
+                        <div class="slide-img" style="background-image: url('4.jpg')"></div>
+                        <div class="slide-info">
+                            <div class="slide-num">04 / 04</div>
+                            <div class="slide-title">A Face Like a Dream</div>
+                            <div class="slide-quote">"Somehow, you make reality look better than imagination."</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="slider-btn btn-next" onclick="moveSlider(1)">›</button>
+        </div>
+    </section>
+
+    <section id="reasons">
+        <div class="section-tag">Why I Love You</div>
+        <h2 class="section-title">A Thousand Reasons & Counting</h2>
+        <p class="section-subtitle">Hal-hal kecil darimu yang membuat duniaku sepenuhnya berubah.</p>
+        
+        <div class="grid-reasons">
+            <div class="reason-card">
+                <span class="reason-idx">🌷</span>
+                <h3 class="reason-title">YOUR RADIANCE</h3>
+                <p class="reason-text">Kamu berjalan masuk ke sebuah ruangan, dan mendadak segala sesuatu di sekitarmu menjadi jauh lebih indah.</p>
+            </div>
+            <div class="reason-card">
+                <span class="reason-idx">💐</span>
+                <h3 class="reason-title">YOUR LAUGHTER</h3>
+                <p class="reason-text">Suara tawa atau senyumanmu adalah lagu terbaik yang pernah tercipta. Aku bisa mendengarkannya selamanya.</p>
+            </div>
+            <div class="reason-card">
+                <span class="reason-idx">🌺</span>
+                <h3 class="reason-title">YOUR KINDNESS</h3>
+                <p class="reason-text">Cara kamu memperlakukan orang lain dengan kelembutan, mengingatkanku pada arti ketulusan yang sesungguhnya.</p>
+            </div>
+            <div class="reason-card">
+                <span class="reason-idx">🌻</span>
+                <h3 class="reason-title">YOUR STRENGTH</h3>
+                <p class="reason-text">Kamu membawa duniamu dengan keanggunan yang luar biasa, tidak membiarkan apa pun meredupkan binar indah dalam dirimu.</p>
+            </div>
+            <div class="reason-card">
+                <span class="reason-idx">🌹</span>
+                <h3 class="reason-title">YOUR HEART</h3>
+                <p class="reason-text">Mencintaimu rasanya seperti pulang ke sebuah tempat paling aman yang tidak pernah kusadari aku butuhkan.</p>
+            </div>
+            <div class="reason-card">
+                <span class="reason-idx">💞</span>
+                <h3 class="reason-title">SIMPLY YOU</h3>
+                <p class="reason-text">Setiap detail kecil darimu — suaramu, caramu tersenyum, bahkan caramu berpikir — aku menyukai setiap bagiannya.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="message">
+        <div class="section-tag">Words From My Heart</div>
+        <h2 class="section-title">A Letter, Just For You</h2>
+        
+        <div class="letter-box">
+            <p class="letter-p">Kamu adalah alasan kenapa hari-hariku terasa lebih bermakna. Setiap pagi yang kujalani terasa lebih ringan karena tahu ada kamu — dan itu adalah hadiah terbesar yang pernah kumiliki dalam hidup ini.</p>
+            <p class="letter-p">Di hari ulang tahunmu ini, aku ingin kamu tahu bahwa tidak ada satu kata pun di dunia ini yang cukup untuk menggambarkan betapa bersyukurnya aku bisa mengenalmu, mencintaimu, dan berbagi ruang di semesta yang sama denganmu.</p>
+            <p class="letter-p">Semoga tahun ini membawa semua kebahagiaan yang kamu impikan. Semoga kamu terus tumbuh, terus memancarkan sinarmu, dan selalu ingat bahwa di mana pun kamu melangkah — kamu selalu punya tempat untuk kembali pulang.</p>
+            
+            <div class="letter-signature">
+                <div class="sig-sub">Forever & Always, with every beat of my heart</div>
+                <div class="sig-title">Your Prince</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="final">
+        <div class="section-tag">The End & The Beginning</div>
+        <h2 class="section-title" style="font-size:3rem;">Happy Birthday</h2>
+        <p class="final-quote">"YOU ARE MY TODAY AND ALL OF MY TOMORROWS."</p>
+        <p class="section-subtitle" style="margin-bottom:30px;">Here is to you — and to every magnificent year ahead. 🌹</p>
+        
+        <button class="celebrate-btn" onclick="triggerConfettiBurst()">Celebrate ✨</button>
+        
+        <div class="made-with-love">Made With Love</div>
+        <p class="made-desc">"In you, I found everything I never knew I was searching for."</p>
+    </section>
+
+    <script>
+        // --- 1. MEMBUKA WEBSITE SETELAH KLIK INTRO ---
+                // --- 1. MEMBUKA WEBSITE SETELAH KLIK INTRO ---
+        function startExperience() {
+            // Memutar lagu
+            const music = document.getElementById('bgMusic');
+            music.play();
+
+            // Menghilangkan layar intro
+            const intro = document.getElementById('intro-screen');
+            intro.classList.add('fade-out');
+            setTimeout(() => {
+                intro.style.display = 'none';
+            }, 1500);
+        }
+
+
+        // --- 2. SISTEM NAVIGASI GALERI CAROUSEL SLIDER ---
+        let currentSlide = 0;
+        function moveSlider(direction) {
+            const track = document.getElementById('sliderTrack');
+            const cards = document.querySelectorAll('.slide-card');
+            const cardWidth = cards[0].offsetWidth + 30; // Lebar Card + Gap Jarak
+            const wrapperWidth = document.querySelector('.slider-wrapper').offsetWidth;
+            const maxSlides = cards.length - Math.floor(wrapperWidth / cardWidth);
+            
+            currentSlide += direction;
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide > maxSlides) currentSlide = maxSlides;
+            
+            track.style.transform = `translateX(-${currentSlide * cardWidth}px)`;
+        }
+
+        // --- 3. ANIMASI TEKNIS LATAR BELAKANG & LEDAKAN KONFETI ---
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(isConfetti = false) {
+                this.isConfetti = isConfetti;
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * (this.isConfetti ? 6 : 2) + 1;
+                this.speedY = Math.random() * 1.5 + 0.5;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.color = this.isConfetti 
+                    ? `hsla(${Math.random() * 40 + 200}, 70%, 70%, ${Math.random() * 0.5 + 0.3})` // Konfeti Halus Biru Elegan
+                    : `rgba(255, 255, 255, ${Math.random() * 0.3 + 0.1})`; // Bintang Ambient Kelap-kelip
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 2 - 1;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.isConfetti) this.rotation += this.rotationSpeed;
+                
+                if (this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.fillStyle = this.color;
+                if (this.isConfetti) {
+                    ctx.rotate(this.rotation * Math.PI / 180);
+                    ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size * 1.5);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        // Generate partikel bawaan awal
+        for (let i = 0; i < 60; i++) particles.push(new Particle(false));
+        for (let i = 0; i < 30; i++) particles.push(new Particle(true));
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Fitur ledakan serpihan ekstra ketika klik tombol "Celebrate"
+        function triggerConfettiBurst() {
+            for (let i = 0; i < 100; i++) {
+                let burstParticle = new Particle(true);
+                burstParticle.x = canvas.width / 2;
+                burstParticle.y = canvas.height / 2;
+                burstParticle.speedY = Math.random() * 10 - 5;
+                burstParticle.speedX = Math.random() * 10 - 5;
+                particles.push(burstParticle);
+                
+                // Menghapus partikel sisa ledakan secara berkala agar performa web tetap ringan
+                setTimeout(() => {
+                    const index = particles.indexOf(burstParticle);
+                    if (index > -1) particles.splice(index, 1);
+                }, 4000);
+            }
+        }
+
+        // --- 4. AKTIVASI INDIKATOR MENU NAVBAR BERDASARKAN SCROLL ---
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
